@@ -951,13 +951,17 @@ export class Workspacefolders implements OnInit, OnChanges {
 
   handleFolderDoubleClick(folder: WorkspaceFolder, event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('button, input, a, app-checkbox, .mat-mdc-menu-panel, .mat-mdc-menu-item'))
+    if (
+      target?.closest(
+        'button, input, a, app-checkbox, .mat-mdc-menu-panel, .mat-mdc-menu-item, .workspace-name-editable',
+      )
+    )
       return;
     event.preventDefault();
     event.stopPropagation();
 
     if (!this.isBusy(folder) && !this.isInlineRenaming(folder)) {
-      this.beginInlineRename(folder, event);
+      this.openFolder(folder);
     }
   }
 

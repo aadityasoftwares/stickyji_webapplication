@@ -220,6 +220,10 @@ export class Select implements ControlValueAccessor, AfterViewInit, OnDestroy {
   @Input()
   ariaDescribedBy?: string;
   @Input()
+  actionLabel = '';
+  @Input()
+  actionIcon: AppIconDefinition | null = null;
+  @Input()
   get disabled(): boolean {
     return this.inputDisabled;
   }
@@ -238,6 +242,8 @@ export class Select implements ControlValueAccessor, AfterViewInit, OnDestroy {
   opened = new EventEmitter<void>();
   @Output()
   closed = new EventEmitter<void>();
+  @Output()
+  readonly actionClick = new EventEmitter<void>();
   readonly LucideCheck = LucideCheck;
   readonly LucideChevronDown = LucideChevronDown;
   readonly LucideSearch = LucideSearch;
@@ -540,6 +546,15 @@ export class Select implements ControlValueAccessor, AfterViewInit, OnDestroy {
     }
     this.commit(option.value);
     this.close(true);
+  }
+  triggerFooterAction(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.isDisabled) {
+      return;
+    }
+    this.close(false);
+    this.actionClick.emit();
   }
   clear(event?: Event): void {
     event?.preventDefault();

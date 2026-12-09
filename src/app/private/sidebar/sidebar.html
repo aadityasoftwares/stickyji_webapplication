@@ -193,6 +193,22 @@
         </a>
       }
       <app-button
+        class="screen-guide-item"
+        variant="ghost"
+        size="sm"
+        [fullWidth]="true"
+        [iconOnly]="compact"
+        [iconLeft]="LucideInfo"
+        [icon]="LucideInfo"
+        label="Screen guide"
+        ariaLabel="How to use this screen"
+        appTooltip="How to use this screen"
+        tooltipPosition="right"
+        tooltipTrigger="hover-focus"
+        [tooltipDisabled]="!compact"
+        (buttonClick)="requestScreenInfo()"
+      />
+      <app-button
         class="logout-item"
         variant="ghost"
         size="sm"

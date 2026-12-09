@@ -41,6 +41,7 @@ import {
   LucideFolderOpen,
   LucideGrip,
   LucideList,
+  LucideListChecks,
   LucideMoreHorizontal,
   LucidePanelsTopLeft,
   LucidePencil,
@@ -106,6 +107,7 @@ import {
 } from '../../shared/functions/common.function';
 import {
   compareNotesByRank,
+  copyStickyNoteWithFeedback,
   getNeighborNoteIds,
   getNoteColorAccent,
   getNoteColorBadgeVariant,
@@ -116,6 +118,7 @@ import {
   mapStickyNoteColumn,
   sortNotesByRank,
   mapNoteAssignees,
+  type StickyNoteCopyTarget,
 } from '../../shared/functions/sticky-note.function';
 import {
   getWorkspaceMemberAvatar,
@@ -244,6 +247,7 @@ export class Today {
   readonly LucideFileText = LucideFileText;
   readonly LucideFolderOpen = LucideFolderOpen;
   readonly LucideList = LucideList;
+  readonly LucideListChecks = LucideListChecks;
   readonly LucideMoreHorizontal = LucideMoreHorizontal;
   readonly LucidePanelsTopLeft = LucidePanelsTopLeft;
   readonly LucidePencil = LucidePencil;
@@ -2387,6 +2391,13 @@ export class Today {
 
   isKeyCopied(key?: string): boolean {
     return !!(key && this.copiedKeyMap()[key]);
+  }
+
+  copyNoteContent(note: any, target: StickyNoteCopyTarget, event?: Event): void {
+    event?.stopPropagation();
+    event?.preventDefault();
+    closeAllMatMenus();
+    copyStickyNoteWithFeedback(note, target, this.toastService);
   }
 
   copyNoteKey(key?: string, event?: Event): void {

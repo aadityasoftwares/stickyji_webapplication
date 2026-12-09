@@ -831,9 +831,17 @@ export class Workspace implements OnInit {
 
   handleWorkspaceDoubleClick(workspace: any, event?: MouseEvent): void {
     const target = event?.target as HTMLElement | null;
-    if (target?.closest('button, input, a, .mat-mdc-menu-panel, .mat-mdc-menu-item')) return;
+    if (
+      target?.closest(
+        'button, input, a, .mat-mdc-menu-panel, .mat-mdc-menu-item, .workspace-name-editable',
+      )
+    )
+      return;
+    if (this.isInlineRenaming(workspace) || this.isBusy(workspace)) return;
 
-    this.beginInlineRename(workspace, event);
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.openWorkspace(workspace);
   }
 
   openWorkspace(workspace: any): void {

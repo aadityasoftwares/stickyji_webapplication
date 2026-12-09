@@ -299,6 +299,7 @@
                         tooltipPosition="top"
                         tooltipSize="sm"
                         (click)="beginInlineRename(workspace, $event)"
+                        (dblclick)="$event.stopPropagation()"
                         >{{ workspaceName(workspace) }}</strong
                       >
                     }

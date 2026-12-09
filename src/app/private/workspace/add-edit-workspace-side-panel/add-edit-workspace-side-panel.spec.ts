@@ -107,7 +107,7 @@ describe('AddEditWorkspaceSidePanel', () => {
     expect(component.name()).toBe('Shared space');
   });
 
-  it('keeps personal workspace visibility private', () => {
+  it('allows updating personal workspace visibility', () => {
     api.getById.mockReturnValue(
       of({ data: { ...workspaceItem, id: 'personal-1', isPersonal: true } }),
     );
@@ -115,6 +115,12 @@ describe('AddEditWorkspaceSidePanel', () => {
     expect(component.isPersonal()).toBe(true);
     expect(component.visibility()).toBe('PRIVATE');
     component.updateVisibility('PUBLIC');
-    expect(component.visibility()).toBe('PRIVATE');
+    expect(component.visibility()).toBe('PUBLIC');
+    component.submit();
+    expect(api.update).toHaveBeenCalledWith('personal-1', {
+      name: 'Shared space',
+      description: null,
+      visibility: 'PUBLIC',
+    });
   });
 });

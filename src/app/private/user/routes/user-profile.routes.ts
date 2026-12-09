@@ -19,6 +19,12 @@ export const USER_PROFILE_ROUTES: Routes = [
     title: 'Security & Password | Sticky Ji',
   },
   {
+    path: 'usage',
+    loadComponent: () =>
+      import('../usage/usage').then((component) => component.UsageComponent),
+    title: 'Usage & Limits | Sticky Ji',
+  },
+  {
     path: 'password',
     redirectTo: 'security',
     pathMatch: 'full',

@@ -153,6 +153,7 @@
   margin-left: auto;
 }
 
+.sticky-note__copy-trigger,
 .sticky-note__edit-trigger {
   display: inline-grid;
   flex: 0 0 auto;
@@ -187,6 +188,11 @@
   &:disabled {
     cursor: not-allowed;
     opacity: 0.45;
+  }
+
+  &.is-copied {
+    color: $success;
+    border-color: rgba($success, 0.4);
   }
 }
 
@@ -530,9 +536,14 @@
 
 .sticky-note__check-item {
   min-width: 0;
-  color: var(--note-ink);
+  color: color-mix(in srgb, var(--note-ink) 84%, transparent);
   font-size: var(--note-font-size);
+  font-weight: 400;
   line-height: 1.35;
+
+  ::ng-deep .app-checkbox-label {
+    font-weight: 400;
+  }
 }
 
 .sticky-note__more {
@@ -551,11 +562,91 @@
   font-size: calc(var(--note-font-size) - 2px);
 }
 
+.sticky-note__title-row,
+.sticky-note__description-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+
+  > .sticky-note__title,
+  > .sticky-note__description {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &:hover .sticky-note__inline-copy,
+  &:focus-within .sticky-note__inline-copy {
+    opacity: 1;
+  }
+}
+
+.sticky-note__checklist-heading-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+
+.sticky-note__checklist-heading:hover .sticky-note__inline-copy,
+.sticky-note__checklist-heading:focus-within .sticky-note__inline-copy {
+  opacity: 1;
+}
+
+.sticky-note__inline-copy {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  color: var(--note-muted);
+  background: color-mix(in srgb, var(--note-paper) 85%, #{$paper});
+  border: 1px solid color-mix(in srgb, var(--note-border) 82%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 130ms ease,
+    color 130ms ease,
+    background-color 130ms ease,
+    border-color 130ms ease;
+
+  &:hover,
+  &:focus-visible,
+  &.is-copied {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: var(--note-ink);
+    background: color-mix(in srgb, var(--note-accent) 12%, var(--note-paper));
+    border-color: color-mix(in srgb, var(--note-accent) 28%, var(--note-border));
+  }
+
+  &.is-copied {
+    color: $success;
+    border-color: rgba($success, 0.45);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--app-focus-ring);
+  }
+}
+
+@media (hover: none) {
+  .sticky-note__inline-copy {
+    opacity: 0.8;
+  }
+}
+
 .sticky-note__checklist-heading strong {
   overflow: hidden;
   color: var(--note-ink);
-  font-size: calc(var(--note-font-size) - 1px);
-  font-weight: 750;
+  font-size: var(--note-font-size);
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1050,7 +1141,7 @@
 /* Today canvas keeps the shared card layout, with a softly lifted paper finish. */
 .sticky-note.is-notes-canvas {
   --note-radius: 1px;
-  padding: 1rem;
+  padding: 0.85rem;
   border-color: transparent;
   transform: rotate(var(--note-tilt, 0deg));
   box-shadow:
@@ -1068,7 +1159,7 @@
 
   .sticky-note__header {
     flex: 0 0 auto;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
 
   .sticky-note__grip {
@@ -1080,6 +1171,7 @@
     }
   }
 
+  .sticky-note__copy-trigger,
   .sticky-note__edit-trigger,
   .sticky-note__menu-trigger {
     width: 1.5rem;

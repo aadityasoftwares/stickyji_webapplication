@@ -11,12 +11,16 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
-import { LucideMenu, LucideUserRound, LucideUsersRound } from '@lucide/angular';
-import { finalize } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { LucideInfo, LucideMenu, LucideUserRound, LucideUsersRound } from '@lucide/angular';
+import { filter, finalize, map, startWith } from 'rxjs';
 
 import { Sidebar, type SidebarWorkspace } from '../sidebar/sidebar';
 import { Button } from '../../shared/components/button/button';
+import { Tooltip } from '../../shared/components/tooltip/tooltip';
+import { ScreenInfoSidePanel } from '../screen-info/screen-info-side-panel';
+import { resolveScreenGuide } from '../screen-info/screen-info.data';
 import { OnboardingModal } from '../onboarding/onboarding-modal/onboarding-modal';
 import { OnboardingService } from '../onboarding/services/onboarding.service';
 import type { InitialSetupResult } from '../onboarding/interfaces/onboarding.interface';
@@ -34,7 +38,7 @@ import { closeAllMatMenus } from '../../shared/functions/menu.function';
 @Component({
   selector: 'app-private',
   standalone: true,
-  imports: [RouterOutlet, Sidebar, Button, OnboardingModal],
+  imports: [RouterOutlet, Sidebar, Button, Tooltip, OnboardingModal, ScreenInfoSidePanel],
   templateUrl: './private.html',
   styleUrl: './private.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +48,7 @@ export class Private {
   @ViewChild('mobileMenuButton', { read: ElementRef })
   private mobileMenuButton?: ElementRef<HTMLElement>;
   @ViewChild(Sidebar, { read: ElementRef }) private sidebarElement?: ElementRef<HTMLElement>;
+  readonly LucideInfo = LucideInfo;
   readonly LucideMenu = LucideMenu;
   readonly onboardingService = inject(OnboardingService);
   private readonly appSessionStore = inject(AppSessionStore);
@@ -58,6 +63,18 @@ export class Private {
   readonly sidebarCollapsed = signal(false);
   readonly mobileSidebarOpen = signal(false);
   readonly loggingOut = signal(false);
+  readonly screenInfoOpen = signal(false);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly currentGuide = computed(() => resolveScreenGuide(this.currentUrl()));
 
   readonly initializing = this.appSessionStore.initializing;
   readonly initializationError = this.appSessionStore.error;
@@ -102,6 +119,15 @@ export class Private {
 
     this.onboardingService.checkStatus().subscribe();
     this.appSessionStore.initialize();
+  }
+
+  openScreenInfo(): void {
+    closeAllMatMenus();
+    this.screenInfoOpen.set(true);
+  }
+
+  closeScreenInfo(): void {
+    this.screenInfoOpen.set(false);
   }
 
   onOnboardingComplete(result: InitialSetupResult): void {

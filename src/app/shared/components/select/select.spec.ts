@@ -60,6 +60,8 @@ describe('Select', () => {
     const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
     const previews = panel.querySelectorAll<HTMLElement>('.app-select-option-copy strong');
     expect(Array.from(previews, (preview) => preview.style.fontSize)).toEqual([
+      '11px',
+      '12px',
       '13px',
       '14px',
       '15px',
@@ -73,7 +75,9 @@ describe('Select', () => {
     expect(panel.textContent).toContain('No options found');
     panel.querySelector<HTMLButtonElement>('button[aria-label="Clear search"]')!.click();
     fixture.detectChanges();
-    expect(panel.querySelectorAll('[role="option"]').length).toBe(4);
+    expect(panel.querySelectorAll('[role="option"]').length).toBe(
+      STICKY_NOTE_FONT_SIZE_OPTIONS.length,
+    );
 
     search.value = '16';
     search.dispatchEvent(new Event('input', { bubbles: true }));
@@ -123,5 +127,38 @@ describe('Select', () => {
     component.shadow = false;
     expect(component.resolvedShadow).toBe('none');
     expect(component.wrapperClasses['app-select-has-shadow']).toBeFalsy();
+  });
+
+  it('renders footer action button only when no options match and emits actionClick on click', () => {
+    fixture.componentRef.setInput('options', [{ label: 'Personal', value: 'ws-1' }]);
+    fixture.componentRef.setInput('searchable', true);
+    fixture.componentRef.setInput('actionLabel', 'Add workspace');
+    component.open();
+    fixture.detectChanges();
+
+    const panel = document.querySelector(`[data-select-owner="${component.selectId}"]`)!;
+    expect(panel.querySelector('.app-select-footer-btn')).toBeNull();
+
+    const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'not-found';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    const footerButton = panel.querySelector(
+      '.app-select-footer-btn'
+    ) as HTMLButtonElement | null;
+    expect(footerButton).not.toBeNull();
+    expect(footerButton?.textContent?.trim()).toContain('Add workspace');
+
+    let clicked = false;
+    component.actionClick.subscribe(() => {
+      clicked = true;
+    });
+
+    footerButton?.click();
+    fixture.detectChanges();
+
+    expect(clicked).toBe(true);
+    expect(component.isOpen).toBe(false);
   });
 });

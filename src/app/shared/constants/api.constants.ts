@@ -26,6 +26,20 @@ export const API_ENDPOINTS = {
     subscribe: `${API_BASE_URL}/billing/subscribe`,
     verify: `${API_BASE_URL}/billing/verify`,
   },
+  subscriptionUsage: {
+    me: `${API_BASE_URL}/subscriptionusage/me`,
+    summary: `${API_BASE_URL}/subscriptionusage/summary`,
+    workspace: (workspaceId: string) =>
+      `${API_BASE_URL}/subscriptionusage/workspace/${encodeURIComponent(workspaceId)}`,
+  },
+  subscriptionEntitlement: {
+    me: `${API_BASE_URL}/subscriptionentitlement/me`,
+    workspace: (workspaceId: string) =>
+      `${API_BASE_URL}/subscriptionentitlement/workspace/${encodeURIComponent(workspaceId)}`,
+  },
+  userSubscription: {
+    current: `${API_BASE_URL}/usersubscription/current`,
+  },
   auth: {
     login: `${API_BASE_URL}/auth/login`,
     register: `${API_BASE_URL}/auth/register`,

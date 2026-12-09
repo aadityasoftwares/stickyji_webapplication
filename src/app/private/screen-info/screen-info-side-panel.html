@@ -1,0 +1,112 @@
+<app-side-panel
+  [open]="open"
+  [title]="guide.title"
+  [eyebrow]="guide.eyebrow"
+  description="Quick guide to buttons, actions, and workflow on this screen."
+  [icon]="LucideInfo"
+  [tone]="guide.tone"
+  [width]="500"
+  [closeOnBackdrop]="true"
+  ariaLabel="Screen guide"
+  (closed)="close()"
+>
+  <div panel-body class="screen-info-body">
+    <!-- What this screen covers -->
+    <app-sticky-card
+      variant="noteYellow"
+      appearance="outlined"
+      shape="rounded"
+      shadow="sm"
+      [fullWidth]="true"
+    >
+      <section class="guide-section" aria-labelledby="guide-overview-title">
+        <div class="guide-section__header">
+          <span class="guide-section__icon" aria-hidden="true">
+            <app-icon [icon]="LucideSparkles" size="sm" />
+          </span>
+          <h3 id="guide-overview-title">What this screen covers</h3>
+        </div>
+        <p class="guide-summary">{{ guide.summary }}</p>
+      </section>
+    </app-sticky-card>
+
+    <!-- Buttons & Controls -->
+    @if (guide.controls.length) {
+      <app-sticky-card
+        variant="paper"
+        appearance="outlined"
+        shape="rounded"
+        shadow="sm"
+        [fullWidth]="true"
+      >
+        <section class="guide-section" aria-labelledby="guide-controls-title">
+          <div class="guide-section__header">
+            <span class="guide-section__icon" aria-hidden="true">
+              <app-icon [icon]="LucideSlidersHorizontal" size="sm" />
+            </span>
+            <h3 id="guide-controls-title">Buttons &amp; Controls</h3>
+          </div>
+
+          <app-divider variant="neutral" lineStyle="dashed" spacing="xs" [thickness]="1" />
+
+          <ul class="guide-controls-list">
+            @for (control of guide.controls; track control.label) {
+              <li class="guide-control-item">
+                <span class="guide-control-item__icon" aria-hidden="true">
+                  <app-icon [icon]="control.icon" size="sm" />
+                </span>
+                <div class="guide-control-item__copy">
+                  <div class="guide-control-item__title-row">
+                    <strong>{{ control.label }}</strong>
+                    @if (control.badge) {
+                      <app-badge [label]="control.badge" variant="neutral" size="xs" shape="pill" />
+                    }
+                  </div>
+                  <p>{{ control.description }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      </app-sticky-card>
+    }
+
+    <!-- Tips & Shortcuts -->
+    @if (guide.tips.length) {
+      <app-sticky-card
+        variant="noteBlue"
+        appearance="outlined"
+        shape="rounded"
+        shadow="sm"
+        [fullWidth]="true"
+      >
+        <section class="guide-section" aria-labelledby="guide-tips-title">
+          <div class="guide-section__header">
+            <span class="guide-section__icon" aria-hidden="true">
+              <app-icon [icon]="LucideLightbulb" size="sm" />
+            </span>
+            <h3 id="guide-tips-title">How to use &amp; Tips</h3>
+          </div>
+
+          <ul class="guide-tips-list">
+            @for (tip of guide.tips; track tip) {
+              <li>{{ tip }}</li>
+            }
+          </ul>
+        </section>
+      </app-sticky-card>
+    }
+  </div>
+
+  <ng-container panel-footer>
+    <div class="screen-info-footer">
+      <app-button
+        label="Got it"
+        variant="primary"
+        appearance="standard"
+        size="sm"
+        (buttonClick)="close()"
+      />
+    </div>
+  </ng-container>
+</app-side-panel>

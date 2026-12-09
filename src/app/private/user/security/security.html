@@ -1,29 +1,9 @@
 <main class="security-page" aria-labelledby="security-page-title">
-  <!-- Account Navigation Subnav -->
-  <nav class="account-subnav" aria-label="Account sections">
-    <a
-      class="subnav-link"
-      [routerLink]="routes.PROFILE"
-      routerLinkActive="is-active"
-      aria-label="Profile settings"
-    >
-      <app-icon [icon]="LucideCircleUserRound" size="xs" />
-      <span>Profile</span>
-    </a>
-    <a
-      class="subnav-link is-active"
-      [routerLink]="routes.SECURITY"
-      routerLinkActive="is-active"
-      aria-current="page"
-      aria-label="Security and password settings"
-    >
-      <app-icon [icon]="LucideKeyRound" size="xs" />
-      <span>Password & Security</span>
-    </a>
-  </nav>
-
   <!-- Page Header -->
   <header class="page-header">
+    <span class="page-header__mark" aria-hidden="true">
+      <app-icon [icon]="LucideShieldCheck" size="lg" />
+    </span>
     <div class="page-header__copy">
       <div class="page-header__badges">
         <app-badge

@@ -54,6 +54,9 @@
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add workspace"
+            [actionIcon]="LucidePlus"
+            (actionClick)="openWorkspaceCreatePage()"
           />
         </div>
 
@@ -78,6 +81,9 @@
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add folder"
+            [actionIcon]="LucidePlus"
+            (actionClick)="openFolderCreatePage()"
           />
         </div>
 
@@ -810,6 +816,93 @@
                                       [disabled]="isBusy(note)"
                                       (buttonClick)="openEditEditor(note, $event)"
                                     />
+
+                                    <button
+                                      type="button"
+                                      class="workspace-table-menu-button"
+                                      [matMenuTriggerFor]="myNotesRowCopyMenu"
+                                      [disabled]="isBusy(note)"
+                                      [attr.aria-label]="
+                                        'Copy options for ' + plainText(noteTitle(note))
+                                      "
+                                      appTooltip="Copy note content"
+                                      tooltipTone="paper"
+                                      tooltipPosition="bottom"
+                                      tooltipSize="sm"
+                                      (click)="$event.stopPropagation()"
+                                      (dblclick)="$event.stopPropagation()"
+                                    >
+                                      <app-icon [icon]="LucideCopy" size="xs" />
+                                    </button>
+
+                                    <mat-menu
+                                      #myNotesRowCopyMenu="matMenu"
+                                      xPosition="before"
+                                      yPosition="below"
+                                      [overlapTrigger]="false"
+                                      class="workspace-actions-menu"
+                                    >
+                                      <button
+                                        mat-menu-item
+                                        type="button"
+                                        class="workspace-action-item"
+                                        (click)="copyNoteContent(note, 'all', $event)"
+                                      >
+                                        <span class="workspace-menu-item-icon"
+                                          ><app-icon [icon]="LucideCopy" size="xs"
+                                        /></span>
+                                        <span class="workspace-menu-item-copy"
+                                          ><strong>Copy whole note</strong
+                                          ><small>Title, description &amp; checklists</small></span
+                                        >
+                                      </button>
+                                      <mat-divider />
+                                      <button
+                                        mat-menu-item
+                                        type="button"
+                                        class="workspace-action-item"
+                                        (click)="copyNoteContent(note, 'title', $event)"
+                                      >
+                                        <span class="workspace-menu-item-icon"
+                                          ><app-icon [icon]="LucideType" size="xs"
+                                        /></span>
+                                        <span class="workspace-menu-item-copy"
+                                          ><strong>Copy title</strong
+                                          ><small>Note heading only</small></span
+                                        >
+                                      </button>
+                                      <button
+                                        mat-menu-item
+                                        type="button"
+                                        class="workspace-action-item"
+                                        [disabled]="!(note?.description || note?.content)"
+                                        (click)="copyNoteContent(note, 'description', $event)"
+                                      >
+                                        <span class="workspace-menu-item-icon"
+                                          ><app-icon [icon]="LucideFileText" size="xs"
+                                        /></span>
+                                        <span class="workspace-menu-item-copy"
+                                          ><strong>Copy description</strong
+                                          ><small>Note body text</small></span
+                                        >
+                                      </button>
+                                      @if (note?.checklists?.length) {
+                                        <button
+                                          mat-menu-item
+                                          type="button"
+                                          class="workspace-action-item"
+                                          (click)="copyNoteContent(note, 'checklist', $event)"
+                                        >
+                                          <span class="workspace-menu-item-icon"
+                                            ><app-icon [icon]="LucideListChecks" size="xs"
+                                          /></span>
+                                          <span class="workspace-menu-item-copy"
+                                            ><strong>Copy checklist</strong
+                                            ><small>All checklist items &amp; status</small></span
+                                          >
+                                        </button>
+                                      }
+                                    </mat-menu>
 
                                     <app-button
                                       [icon]="isNoteFavorite(note) ? LucideStar : LucideStarOff"

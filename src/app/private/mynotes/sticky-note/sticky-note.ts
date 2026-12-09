@@ -30,13 +30,17 @@ import {
   LucideChevronDown,
   LucideChevronUp,
   LucideClock3,
+  LucideCopy,
+  LucideFileText,
   LucideMoreHorizontal,
   LucideGrip,
+  LucideListChecks,
   LucidePencil,
   LucideRotateCcw,
   LucideStar,
   LucideStarOff,
   LucideTrash2,
+  LucideType,
   LucideX,
 } from '@lucide/angular';
 import { Badge } from '../../../shared/components/badge/badge';
@@ -57,7 +61,12 @@ import { StickyNoteApiService } from '../services/sticky-notes.service';
 import { StickyNoteChecklistItemApiService } from '../services/sticky-note-checklist-item.service';
 import { StickyNotesFavouriteService } from '../../sticky-notes-favourites/services/sticky-notes-favourite.service';
 import { ToastService } from '../../../shared/components/toast/services/toast.service';
-import { getNoteColorBadgeVariant } from '../../../shared/functions/sticky-note.function';
+import {
+  copyTextToClipboard,
+  getNoteColorBadgeVariant,
+  getStickyNoteCopyText,
+  type StickyNoteCopyTarget,
+} from '../../../shared/functions/sticky-note.function';
 import { STICKY_NOTE_FONT_OPTIONS, VIEW, View } from '../../../shared/constants/common.constants';
 import { UserDateTimeFormatterService } from '../../../shared/services/user-date-time-formatter.service';
 import { getWorkspaceMemberAvatar } from '../../../shared/functions/workspace-member.function';
@@ -165,13 +174,17 @@ export class StickyNote {
   readonly LucideChevronDown = LucideChevronDown;
   readonly LucideChevronUp = LucideChevronUp;
   readonly LucideClock3 = LucideClock3;
+  readonly LucideCopy = LucideCopy;
+  readonly LucideFileText = LucideFileText;
   readonly LucideMoreHorizontal = LucideMoreHorizontal;
   readonly LucideGrip = LucideGrip;
+  readonly LucideListChecks = LucideListChecks;
   readonly LucidePencil = LucidePencil;
   readonly LucideRotateCcw = LucideRotateCcw;
   readonly LucideStar = LucideStar;
   readonly LucideStarOff = LucideStarOff;
   readonly LucideTrash2 = LucideTrash2;
+  readonly LucideType = LucideType;
   readonly LucideX = LucideX;
 
   /* -------------------------------------------------------------------------- */
@@ -186,6 +199,8 @@ export class StickyNote {
   descriptionUpdating = false;
   showDeleteConfirm = false;
   isDeleting = false;
+  copiedKey: string | null = null;
+  private copiedTimer: ReturnType<typeof setTimeout> | null = null;
   readonly updatingItemIds = new Set<string>();
   expandedChecklists = new Set<string>();
 
@@ -282,7 +297,7 @@ export class StickyNote {
 
   get fontSize(): number {
     const value = Number(this.data?.fontSize);
-    return [13, 14, 15, 16].includes(value) ? value : 14;
+    return [11, 12, 13, 14, 15, 16].includes(value) ? value : 14;
   }
 
   /* --- Presentation & Controls --- */
@@ -491,6 +506,57 @@ export class StickyNote {
     this.stop(event);
     closeAllMatMenus();
     if (!this.disabled) this.editRequested.emit(this.data);
+  }
+
+  copyNoteContent(
+    target: StickyNoteCopyTarget,
+    event?: Event,
+    checklist?: any,
+  ): void {
+    if (this.preview) return;
+    if (event) this.stop(event);
+    closeAllMatMenus();
+
+    const text = getStickyNoteCopyText(this.data, target, checklist);
+    if (!text) {
+      this.toastService.info('Nothing to copy', { dedupeKey: `copy-empty-${this.noteId}` });
+      return;
+    }
+
+    const key = checklist ? `checklist:${this.checklistId(checklist)}` : target;
+    void copyTextToClipboard(text).then((ok) => {
+      if (!ok) {
+        this.toastService.error('Could not copy to clipboard', {
+          dedupeKey: `copy-error-${this.noteId}`,
+        });
+        return;
+      }
+      this.copiedKey = key;
+      this.cdr.markForCheck();
+      if (this.copiedTimer) clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => {
+        this.copiedKey = null;
+        this.cdr.markForCheck();
+      }, 1600);
+
+      const labelMap: Record<StickyNoteCopyTarget, string> = {
+        all: 'Copied whole note to clipboard',
+        title: 'Copied title to clipboard',
+        description: 'Copied description to clipboard',
+        checklist: 'Copied checklist to clipboard',
+      };
+      this.toastService.success(labelMap[target], {
+        dedupeKey: `copy-${this.noteId}-${target}`,
+      });
+    });
+  }
+
+  isCopied(key: string): boolean {
+    return this.copiedKey === key;
+  }
+
+  checklistCopyKey(checklist: any): string {
+    return `checklist:${this.checklistId(checklist)}`;
   }
 
   toggleFavorite(event?: Event): void {

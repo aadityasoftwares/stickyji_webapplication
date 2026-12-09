@@ -1095,3 +1095,129 @@ export function mapNoteAssignees(
     return [];
   }
 }
+
+export type StickyNoteCopyTarget = 'all' | 'title' | 'description' | 'checklist';
+
+/**
+ * Copies plain text to the system clipboard with an execCommand fallback.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand below
+  }
+
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+  return copied;
+}
+
+/** Formats a sticky note title as plain text. */
+export function formatStickyNoteTitle(note: any): string {
+  return stickyMarkdownToPlainText(String(note?.title ?? '')).trim();
+}
+
+/** Formats a sticky note description/content as plain text. */
+export function formatStickyNoteDescription(note: any): string {
+  return stickyMarkdownToPlainText(String(note?.description ?? note?.content ?? '')).trim();
+}
+
+/** Formats a single checklist with its title and [x]/[ ] items. */
+export function formatStickyNoteChecklist(checklist: any): string {
+  if (!checklist) return '';
+  const heading = stickyMarkdownToPlainText(String(checklist?.title ?? '')).trim() || 'Checklist';
+  const items = Array.isArray(checklist?.items) ? checklist.items : [];
+  if (!items.length) return heading;
+
+  const lines = items.map((item: any) => {
+    const marker = item?.isCompleted === true ? '[x]' : '[ ]';
+    const text = stickyMarkdownToPlainText(String(item?.title ?? '')).trim() || 'Checklist item';
+    return `${marker} ${text}`;
+  });
+  return `${heading}\n${lines.join('\n')}`;
+}
+
+/** Formats all checklists on a sticky note as plain text. */
+export function formatStickyNoteChecklists(note: any): string {
+  const checklists = Array.isArray(note?.checklists) ? note.checklists : [];
+  return checklists
+    .map((checklist: any) => formatStickyNoteChecklist(checklist))
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Formats the entire sticky note (title, description, and checklists) as plain text. */
+export function formatStickyNoteWhole(note: any): string {
+  const sections = [
+    formatStickyNoteTitle(note),
+    formatStickyNoteDescription(note),
+    formatStickyNoteChecklists(note),
+  ].filter(Boolean);
+  return sections.join('\n\n');
+}
+
+/** Resolves the plain text to copy for a sticky note target. */
+export function getStickyNoteCopyText(
+  note: any,
+  target: StickyNoteCopyTarget,
+  checklist?: any,
+): string {
+  switch (target) {
+    case 'title':
+      return formatStickyNoteTitle(note);
+    case 'description':
+      return formatStickyNoteDescription(note);
+    case 'checklist':
+      return checklist ? formatStickyNoteChecklist(checklist) : formatStickyNoteChecklists(note);
+    case 'all':
+    default:
+      return formatStickyNoteWhole(note);
+  }
+}
+
+/** Copies a sticky note part and displays toast feedback. */
+export function copyStickyNoteWithFeedback(
+  note: any,
+  target: StickyNoteCopyTarget,
+  toast: { info: (msg: string) => void; success: (msg: string) => void; error: (msg: string) => void },
+  checklist?: any,
+): void {
+  const text = getStickyNoteCopyText(note, target, checklist);
+  if (!text) {
+    toast.info('Nothing to copy');
+    return;
+  }
+  void copyTextToClipboard(text).then((ok) => {
+    if (!ok) {
+      toast.error('Could not copy to clipboard');
+      return;
+    }
+    const labelMap: Record<StickyNoteCopyTarget, string> = {
+      all: 'Copied whole note to clipboard',
+      title: 'Copied title to clipboard',
+      description: 'Copied description to clipboard',
+      checklist: 'Copied checklist to clipboard',
+    };
+    toast.success(labelMap[target]);
+  });
+}

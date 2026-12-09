@@ -1,0 +1,123 @@
+@use '../../styles/variables' as *;
+
+:host {
+  display: contents;
+}
+
+.screen-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-section__header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  h3 {
+    margin: 0;
+    color: $heading;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+}
+
+.guide-section__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba($paper, 0.85);
+  border: 1px solid rgba($border, 0.85);
+  color: $accent;
+}
+
+.guide-summary {
+  margin: 0;
+  color: $text-primary;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.guide-controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-control-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  background: $paper-dark;
+  border: 1px solid $border-light;
+  border-radius: $radius-sm;
+}
+
+.guide-control-item__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: $paper;
+  border: 1px solid $border-light;
+  color: $heading;
+}
+
+.guide-control-item__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  p {
+    margin: 3px 0 0;
+    color: $text-secondary;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+}
+
+.guide-control-item__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  strong {
+    color: $heading;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
+
+.guide-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding-left: 18px;
+  color: $text-primary;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.screen-info-footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}

@@ -30,6 +30,7 @@ import {
   LucideClockAlert,
   LucideColumns3,
   LucideCopy,
+  LucideFileText,
   LucideFolderOpen,
   LucideGrid2X2,
   LucideLayoutGrid,
@@ -101,7 +102,9 @@ import { toDateKey } from '../../shared/functions/date.function';
 import { closeAllMatMenus } from '../../shared/functions/menu.function';
 import {
   compareNotesByRank,
+  copyStickyNoteWithFeedback,
   getNeighborNoteIds,
+  type StickyNoteCopyTarget,
   getNoteColumnEyebrow,
   getNoteContent,
   getNotePreview,
@@ -221,6 +224,7 @@ export class MyNotes implements OnInit, OnChanges {
   readonly LucideClockAlert = LucideClockAlert;
   readonly LucideColumns3 = LucideColumns3;
   readonly LucideCopy = LucideCopy;
+  readonly LucideFileText = LucideFileText;
   readonly LucideFolderOpen = LucideFolderOpen;
   readonly LucideGrid2X2 = LucideGrid2X2;
   readonly LucideLayoutGrid = LucideLayoutGrid;
@@ -1709,6 +1713,24 @@ export class MyNotes implements OnInit, OnChanges {
         }
         this.clearSelection();
       });
+  }
+
+  openWorkspaceCreatePage(): void {
+    this.router.navigate(routeCommands(APP_ROUTES.WORKSPACES));
+  }
+
+  openFolderCreatePage(): void {
+    const workspaceId = this.selectedWorkspaceId();
+    this.router.navigate(routeCommands(APP_ROUTES.WORKSPACE_FOLDERS), {
+      queryParams: workspaceId ? { workspaceId } : undefined,
+    });
+  }
+
+  copyNoteContent(note: any, target: StickyNoteCopyTarget, event?: Event): void {
+    event?.stopPropagation();
+    event?.preventDefault();
+    closeAllMatMenus();
+    copyStickyNoteWithFeedback(note, target, this.toastService);
   }
 
   copyNoteKey(key: string, event?: Event): void {
