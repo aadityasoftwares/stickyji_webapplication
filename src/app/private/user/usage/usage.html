@@ -1,0 +1,386 @@
+<main class="usage-page" aria-labelledby="usage-page-title">
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-header__left">
+      <span class="page-header__mark" aria-hidden="true">
+        <app-icon [icon]="LucideGauge" size="lg" />
+      </span>
+
+      <div class="page-header__copy">
+        <div class="page-header__badges">
+          <app-badge
+            label="Usage & Limits"
+            variant="noteYellow"
+            size="sm"
+            shape="pill"
+            [icon]="LucideSparkles"
+          />
+          @if (calculatedAtFormatted()) {
+            <span class="last-updated-chip">
+              <app-icon [icon]="LucideClock3" size="xs" />
+              Calculated {{ calculatedAtFormatted() }}
+            </span>
+          }
+        </div>
+
+        <h1 id="usage-page-title">Usage & Plan Limits</h1>
+
+        <p>
+          Track your active sticky notes, workspaces, cloud storage, and team seats against your
+          current subscription plan.
+        </p>
+      </div>
+    </div>
+
+    <div class="page-header__actions">
+      <app-button
+        label="Refresh usage"
+        [iconLeft]="LucideRefreshCw"
+        variant="secondary"
+        appearance="standard"
+        size="sm"
+        [loading]="refreshing()"
+        [disabled]="loading() || refreshing()"
+        (buttonClick)="refreshUsage()"
+      />
+    </div>
+  </header>
+
+  @if (loading()) {
+    <section class="profile-loading" aria-live="polite" aria-busy="true">
+      <div class="profile-loading__notes">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div>
+        <strong>Calculating your usage</strong>
+        <p>Fetching your plan entitlements and workspace counters…</p>
+      </div>
+    </section>
+  } @else if (loadError()) {
+    <app-sticky-card
+      variant="noteRed"
+      appearance="outlined"
+      shape="rounded"
+      shadow="sm"
+      [fullWidth]="true"
+    >
+      <div class="state-message" role="alert">
+        <div>
+          <h2>Usage details could not be loaded</h2>
+          <p>{{ loadError() }}</p>
+        </div>
+
+        <app-button label="Try again" variant="primary" size="md" (buttonClick)="reload()" />
+      </div>
+    </app-sticky-card>
+  } @else {
+    <div class="usage-content">
+      <!-- Current Plan Banner Card -->
+      <app-sticky-card
+        class="plan-banner-card"
+        variant="noteYellow"
+        appearance="outlined"
+        shape="rounded"
+        shadow="sm"
+        [fullWidth]="true"
+      >
+        <section class="plan-banner" aria-label="Current subscription plan">
+          <div class="plan-banner__info">
+            <div class="plan-banner__heading">
+              <span class="plan-banner__icon" aria-hidden="true">
+                <app-icon [icon]="LucideCrown" size="md" />
+              </span>
+              <div>
+                <span class="plan-banner__eyebrow">Current subscription</span>
+                <div class="plan-banner__title-row">
+                  <h2>{{ planName() }}</h2>
+                  @if (planCode() && planCode() !== planName()) {
+                    <app-badge [label]="planCode()" variant="neutral" size="xs" shape="pill" />
+                  }
+                  <app-badge
+                    [label]="accessState()"
+                    [variant]="accessStateBadgeVariant()"
+                    size="xs"
+                    shape="pill"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="plan-banner__meta">
+              @if (periodEndFormatted()) {
+                <span class="plan-meta-item">
+                  <app-icon [icon]="LucideCalendarDays" size="xs" />
+                  {{ cancelAtPeriodEnd() ? 'Access ends on' : 'Renews on' }}
+                  <strong>{{ periodEndFormatted() }}</strong>
+                </span>
+              }
+
+              @if (cancelAtPeriodEnd()) {
+                <span class="plan-cancel-notice" role="status">
+                  <app-icon [icon]="LucideAlertTriangle" size="xs" />
+                  Scheduled to cancel at period end
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="plan-banner__cta">
+            <app-button
+              label="Upgrade Plan"
+              [iconRight]="LucideArrowUpRight"
+              variant="primary"
+              appearance="standard"
+              size="md"
+              (buttonClick)="navigateToUpgrade()"
+            />
+          </div>
+        </section>
+      </app-sticky-card>
+
+      <!-- Resource Usage Grid (4 Quota Cards) -->
+      <section class="usage-section" aria-labelledby="quota-grid-heading">
+        <div class="section-heading">
+          <h2 id="quota-grid-heading">Resource Quotas</h2>
+          <p>Real-time consumption across your account</p>
+        </div>
+
+        <div class="quota-grid">
+          @for (quota of quotaCards(); track quota.key) {
+            <app-sticky-card
+              class="quota-card"
+              [variant]="quota.cardVariant"
+              appearance="outlined"
+              shape="rounded"
+              shadow="sm"
+              [fullWidth]="true"
+            >
+              <div class="quota-card__inner">
+                <div class="quota-card__top">
+                  <div class="quota-card__title-group">
+                    <span class="quota-card__icon" aria-hidden="true">
+                      <app-icon [icon]="quota.icon" size="sm" />
+                    </span>
+                    <div>
+                      <h3>{{ quota.label }}</h3>
+                      <p>{{ quota.description }}</p>
+                    </div>
+                  </div>
+
+                  <app-badge
+                    [label]="quota.statusLabel"
+                    [variant]="
+                      quota.statusTone === 'neutral'
+                        ? 'neutral'
+                        : quota.statusTone === 'success'
+                          ? 'success'
+                          : quota.statusTone === 'warning'
+                            ? 'warning'
+                            : 'danger'
+                    "
+                    size="xs"
+                    shape="pill"
+                  />
+                </div>
+
+                <div class="quota-card__numbers">
+                  <span class="quota-card__used">{{ quota.usedDisplay }}</span>
+                  <span class="quota-card__sep">/</span>
+                  <span class="quota-card__limit">{{ quota.limitDisplay }}</span>
+                </div>
+
+                @if (!quota.unlimited) {
+                  <div
+                    class="quota-progress"
+                    role="progressbar"
+                    [attr.aria-label]="quota.label + ' usage'"
+                    [attr.aria-valuenow]="quota.percentage"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <span
+                      class="quota-progress__fill"
+                      [class.is-success]="quota.statusTone === 'success'"
+                      [class.is-warning]="quota.statusTone === 'warning'"
+                      [class.is-danger]="quota.statusTone === 'danger'"
+                      [style.width.%]="quota.percentage"
+                    ></span>
+                  </div>
+                } @else {
+                  <div class="quota-progress quota-progress--unlimited" aria-hidden="true">
+                    <span class="quota-progress__fill is-unlimited"></span>
+                  </div>
+                }
+
+                <div class="quota-card__footer">
+                  <span>{{ quota.remainingDisplay }}</span>
+                  @if (!quota.unlimited) {
+                    <strong>{{ quota.percentage }}% used</strong>
+                  }
+                </div>
+              </div>
+            </app-sticky-card>
+          }
+        </div>
+      </section>
+
+      <!-- Workspace Breakdown & Plan Features Grid -->
+      <div class="usage-lower-grid">
+        <!-- Workspace-Level Breakdown -->
+        <app-sticky-card
+          class="workspace-breakdown-card"
+          variant="default"
+          appearance="outlined"
+          shape="rounded"
+          shadow="sm"
+          [fullWidth]="true"
+        >
+          <section class="lower-card-body" aria-labelledby="workspace-breakdown-heading">
+            <div class="lower-card-header">
+              <div class="lower-card-header__copy">
+                <h2 id="workspace-breakdown-heading">Workspace Breakdown</h2>
+                <p>Inspect resource consumption for an individual workspace</p>
+              </div>
+
+              @if (workspaceOptions().length) {
+                <div class="workspace-picker">
+                  <app-select
+                    selectId="usage-workspace-select"
+                    dropdownTitle="Workspace"
+                    [options]="workspaceOptions()"
+                    [ngModel]="selectedWorkspaceId()"
+                    (ngModelChange)="onWorkspaceChange($event)"
+                    placeholder="Select workspace"
+                    ariaLabel="Select workspace to inspect usage"
+                    variant="paper"
+                    appearance="simple"
+                    shape="rounded"
+                    size="sm"
+                    [clearable]="false"
+                    [searchable]="true"
+                    [fullWidth]="true"
+                    actionLabel="Add workspace"
+                    [actionIcon]="LucidePlus"
+                    (actionClick)="navigateToWorkspaces()"
+                  />
+                </div>
+              }
+            </div>
+
+            <app-divider variant="neutral" lineStyle="dashed" spacing="sm" [thickness]="1" />
+
+            @if (!workspaceOptions().length) {
+              <div class="empty-inline-state">
+                <app-icon [icon]="LucidePanelsTopLeft" size="md" />
+                <p>No workspaces found in your account yet.</p>
+              </div>
+            } @else if (workspaceLoading()) {
+              <div class="workspace-metrics-loading" aria-busy="true">
+                <span>Loading workspace metrics…</span>
+              </div>
+            } @else if (workspaceError()) {
+              <div class="workspace-metrics-error" role="alert">
+                <app-icon [icon]="LucideAlertTriangle" size="sm" />
+                <span>{{ workspaceError() }}</span>
+              </div>
+            } @else {
+              <div class="workspace-metrics-grid">
+                <div class="workspace-metric-tile">
+                  <span class="workspace-metric-tile__icon" aria-hidden="true">
+                    <app-icon [icon]="LucideStickyNote" size="sm" />
+                  </span>
+                  <div>
+                    <span class="workspace-metric-tile__label">Active Sticky Notes</span>
+                    <strong class="workspace-metric-tile__value">
+                      {{ workspaceMetrics().notesUsed.toLocaleString() }}
+                    </strong>
+                  </div>
+                </div>
+
+                <div class="workspace-metric-tile">
+                  <span class="workspace-metric-tile__icon" aria-hidden="true">
+                    <app-icon [icon]="LucideFolderOpen" size="sm" />
+                  </span>
+                  <div>
+                    <span class="workspace-metric-tile__label">Folders Used</span>
+                    <strong class="workspace-metric-tile__value">
+                      {{ workspaceMetrics().foldersUsed.toLocaleString() }}
+                      <small>/ {{ workspaceMetrics().folderLimitLabel }}</small>
+                    </strong>
+                  </div>
+                </div>
+
+                <div class="workspace-metric-tile">
+                  <span class="workspace-metric-tile__icon" aria-hidden="true">
+                    <app-icon [icon]="LucideHardDrive" size="sm" />
+                  </span>
+                  <div>
+                    <span class="workspace-metric-tile__label">Storage Used</span>
+                    <strong class="workspace-metric-tile__value">
+                      {{ workspaceMetrics().storageFormatted }}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            }
+          </section>
+        </app-sticky-card>
+
+        <!-- Plan Features Checklist -->
+        <app-sticky-card
+          class="features-checklist-card"
+          variant="default"
+          appearance="outlined"
+          shape="rounded"
+          shadow="sm"
+          [fullWidth]="true"
+        >
+          <section class="lower-card-body" aria-labelledby="plan-features-heading">
+            <div class="lower-card-header">
+              <div class="lower-card-header__copy">
+                <h2 id="plan-features-heading">Plan Features</h2>
+                <p>Capabilities included in {{ planName() }}</p>
+              </div>
+              <span class="lower-card-header__badge">
+                <app-icon [icon]="LucideLayers" size="sm" />
+              </span>
+            </div>
+
+            <app-divider variant="neutral" lineStyle="dashed" spacing="sm" [thickness]="1" />
+
+            @if (featureList().length) {
+              <ul class="feature-checklist">
+                @for (feature of featureList(); track feature.key) {
+                  <li class="feature-checklist__item" [class.is-disabled]="!feature.enabled">
+                    <span
+                      class="feature-checklist__icon"
+                      [class.is-enabled]="feature.enabled"
+                      aria-hidden="true"
+                    >
+                      <app-icon [icon]="feature.enabled ? LucideCheck : LucideX" size="xs" />
+                    </span>
+                    <span class="feature-checklist__label">{{ feature.label }}</span>
+                    <app-badge
+                      [label]="feature.enabled ? 'Included' : 'Locked'"
+                      [variant]="feature.enabled ? 'success' : 'neutral'"
+                      size="xs"
+                      shape="pill"
+                    />
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="empty-inline-state">
+                <app-icon [icon]="LucideLayers" size="md" />
+                <p>No feature flags reported for this subscription.</p>
+              </div>
+            }
+          </section>
+        </app-sticky-card>
+      </div>
+    </div>
+  }
+</main>

@@ -605,6 +605,11 @@
     min-width: 130px;
     padding-left: 0.25rem;
     padding-right: 0.5rem;
+
+    &:has(> .workspace-table-action-group > :nth-child(4)) {
+      width: 164px;
+      min-width: 164px;
+    }
   }
 
   .workspace-table-name-main {

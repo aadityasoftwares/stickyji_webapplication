@@ -1,5 +1,7 @@
 import { NoteAttachments } from '../note-attachments/note-attachments';
 import { attachmentErrorMessage } from '../constants/note-attachment.constants';
+import { Router } from '@angular/router';
+import { APP_ROUTES, routeCommands } from '../../../shared/constants/route.constants';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -110,6 +112,7 @@ import { WorkspaceService } from '../../workspace/services/workspace.service';
 import { WorkspaceDropdownStore } from '../../workspace/services/workspace-dropdown.store';
 import { WorkspaceFolderService } from '../../workspacefolders/services/workspace-folder.service';
 import { UserPreferenceStore } from '../../user-preferences/services/user-preference.store';
+import { AddEditStickyNoteColumnSidePanel } from '../../sticky-note-columns/add-edit-sticky-note-column-side-panel/add-edit-sticky-note-column-side-panel';
 import {
   FocusNavigationDirective,
   focusAtEnd,
@@ -136,6 +139,7 @@ import {
     SidePanel,
     StickyNote,
     StickyNoteAssigneeSelect,
+    AddEditStickyNoteColumnSidePanel,
   ],
   templateUrl: './add-edit-note-side-panel.html',
   styleUrl: './add-edit-note-side-panel.scss',
@@ -146,6 +150,7 @@ export class AddEditNoteSidePanel implements OnChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
 
   private readonly stickyNoteApi = inject(StickyNoteApiService);
   private readonly columnApi = inject(StickyNoteColumnApiService);
@@ -198,6 +203,7 @@ export class AddEditNoteSidePanel implements OnChanges {
 
   readonly noteBlockOptions = NOTE_BLOCK_OPTIONS;
   readonly selectedBlocks = signal<NoteBlockType[]>([]);
+  readonly columnPanelOpen = signal(false);
   readonly isBlockSelected = (type: NoteBlockType): boolean => this.selectedBlocks().includes(type);
   readonly availableBlocks = computed(() => {
     const selected = new Set(this.selectedBlocks());
@@ -554,6 +560,37 @@ export class AddEditNoteSidePanel implements OnChanges {
     }
 
     this.saveState.set('editing');
+    this.cdr.markForCheck();
+  }
+
+  navigateToWorkspaces(): void {
+    this.close();
+    void this.router.navigate(routeCommands(APP_ROUTES.WORKSPACES));
+  }
+
+  navigateToFolders(): void {
+    const workspaceId = this.controlString('workspaceId');
+    this.close();
+    void this.router.navigate(routeCommands(APP_ROUTES.WORKSPACE_FOLDERS), {
+      queryParams: workspaceId ? { workspaceId } : undefined,
+    });
+  }
+
+  openColumnCreatePanel(): void {
+    this.columnPanelOpen.set(true);
+  }
+
+  closeColumnPanel(): void {
+    this.columnPanelOpen.set(false);
+  }
+
+  onColumnSaved(columnId: string): void {
+    this.columnPanelOpen.set(false);
+    const workspaceId = this.controlString('workspaceId');
+    const folderId = this.controlString('workspaceFolderId');
+    if (workspaceId && folderId) {
+      this.loadColumns(workspaceId, folderId, columnId);
+    }
     this.cdr.markForCheck();
   }
 

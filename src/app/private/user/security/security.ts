@@ -19,14 +19,13 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   LucideAlertTriangle,
   LucideArrowLeft,
   LucideArrowRight,
   LucideCheck,
   LucideCheckCircle2,
-  LucideCircleUserRound,
   LucideClock3,
   LucideEye,
   LucideEyeOff,
@@ -63,8 +62,6 @@ export type PasswordStrengthLevel = 'none' | 'weak' | 'fair' | 'good' | 'strong'
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink,
-    RouterLinkActive,
     AppIcon,
     Badge,
     Button,
@@ -97,7 +94,6 @@ export class SecurityComponent implements OnInit {
   readonly LucideX = LucideX;
   readonly LucideMail = LucideMail;
   readonly LucideSparkles = LucideSparkles;
-  readonly LucideCircleUserRound = LucideCircleUserRound;
   readonly LucideInfo = LucideInfo;
   readonly LucideAlertTriangle = LucideAlertTriangle;
   readonly LucideClock3 = LucideClock3;

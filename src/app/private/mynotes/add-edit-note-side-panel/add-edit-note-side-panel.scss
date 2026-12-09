@@ -547,6 +547,8 @@
 .note-block-title-group {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 6px;
 }
 
@@ -816,11 +818,32 @@
   border-top: 1px dashed var(--editor-rule);
 }
 
+.checklist-header-title-field {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
 .checklist-title-row {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) 28px;
   align-items: center;
   gap: 8px;
+}
+
+.checklist-title-field {
+  min-width: 0;
+}
+
+.checklist-header-title-field ::ng-deep .sticky-markdown-surface,
+.checklist-title-field ::ng-deep .sticky-markdown-surface {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.checklist-header-title-field ::ng-deep .sticky-markdown-surface.is-empty::before,
+.checklist-title-field ::ng-deep .sticky-markdown-surface.is-empty::before {
+  color: rgba(100, 116, 139, 0.6);
+  font-weight: 400;
 }
 
 .checklist-number {
@@ -873,13 +896,14 @@
   opacity: 0.7;
 }
 
-.checklist-group ::ng-deep .sticky-markdown-surface {
+.checklist-item ::ng-deep .sticky-markdown-surface {
   --sticky-editor-height: 32px;
   min-height: 30px;
   padding: 6px 2px;
   border: 0;
   border-radius: 5px;
   font-size: 13px;
+  font-weight: 400;
   line-height: 20px;
 }
 
@@ -887,9 +911,9 @@
   box-shadow: none;
 }
 
-.checklist-title-row ::ng-deep .sticky-markdown-surface {
-  font-size: 15px;
-  font-weight: 600;
+.checklist-title-field ::ng-deep .sticky-markdown-surface {
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .remove-item {

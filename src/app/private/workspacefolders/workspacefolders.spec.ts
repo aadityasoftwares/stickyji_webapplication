@@ -216,19 +216,21 @@ describe('Workspace detail navigation authorization', () => {
     expect(emitted).not.toHaveBeenCalled();
   });
 
-  it('ignores nested controls and starts inline rename on row double-click', () => {
+  it('ignores nested controls and opens folder notes on row double-click', () => {
     fixture.detectChanges();
     const page = fixture.componentInstance;
     page.folders.set([folder()]);
+    const openSpy = vi.spyOn(page, 'openFolder');
     const button = document.createElement('button');
     const event = new MouseEvent('click');
     Object.defineProperty(event, 'target', { value: button });
     page.handleFolderClick(folder(), event);
     page.handleFolderDoubleClick(folder(), event);
     expect(page.focusedFolderId()).toBeNull();
-    expect(page.inlineRenameId()).toBeNull();
+    expect(openSpy).not.toHaveBeenCalled();
     page.handleFolderDoubleClick(folder(), new MouseEvent('dblclick'));
-    expect(page.inlineRenameId()).toBe('f');
+    expect(openSpy).toHaveBeenCalledWith(folder());
+    expect(page.inlineRenameId()).toBeNull();
     expect(page.folderEditorOpen()).toBe(false);
   });
 

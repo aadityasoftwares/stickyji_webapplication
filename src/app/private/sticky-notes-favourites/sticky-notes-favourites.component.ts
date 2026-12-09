@@ -25,6 +25,8 @@ import {
   LucideClock3,
   LucideColumns3,
   LucideCopy,
+  LucideFileText,
+  LucideListChecks,
   LucideFolderOpen,
   LucideMoreHorizontal,
   LucidePanelsTopLeft,
@@ -65,6 +67,7 @@ import { UI } from '../../shared/constants/ui.constants';
 import { entityNameOf, extractErrorMessage, extractList, idOf } from '../../shared/functions/common.function';
 import { closeAllMatMenus } from '../../shared/functions/menu.function';
 import {
+  copyStickyNoteWithFeedback,
   getNoteContent,
   getNoteTimestamp,
   getNoteTitle,
@@ -73,6 +76,7 @@ import {
   isNoteDeleted,
   toColorCssClass,
   mapNoteAssignees,
+  type StickyNoteCopyTarget,
 } from '../../shared/functions/sticky-note.function';
 import { MembersStack } from '../workspace-members/members-stack/members-stack';
 import { UserDatePipe } from '../../shared/pipes/user-date.pipe';
@@ -134,6 +138,8 @@ export class StickyNotesFavouritesComponent implements OnInit {
   readonly LucideClock3 = LucideClock3;
   readonly LucideColumns3 = LucideColumns3;
   readonly LucideCopy = LucideCopy;
+  readonly LucideFileText = LucideFileText;
+  readonly LucideListChecks = LucideListChecks;
   readonly LucideFolderOpen = LucideFolderOpen;
   readonly LucideMoreHorizontal = LucideMoreHorizontal;
   readonly LucidePanelsTopLeft = LucidePanelsTopLeft;
@@ -854,6 +860,13 @@ export class StickyNotesFavouritesComponent implements OnInit {
   changeNoteStatus(note: any, active: boolean): void {
     if (active === this.isActive(note)) return;
     active ? this.activateNote(note) : this.archiveNote(note);
+  }
+
+  copyNoteContent(note: any, target: StickyNoteCopyTarget, event?: Event): void {
+    event?.stopPropagation();
+    event?.preventDefault();
+    closeAllMatMenus();
+    copyStickyNoteWithFeedback(note, target, this.toastService);
   }
 
   copyNoteKey(key: string, event?: Event): void {

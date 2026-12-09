@@ -15,6 +15,8 @@ import {
   LucideChevronRight,
   LucideCircleUserRound,
   LucideFolderOpen,
+  LucideGauge,
+  LucideInfo,
   LucideKeyRound,
   LucideLoaderCircle,
   LucideLogOut,
@@ -68,6 +70,7 @@ export class Sidebar implements OnChanges {
   @Output() mobileClosed = new EventEmitter<void>();
   @Output() workspaceChange = new EventEmitter<string>();
   @Output() logout = new EventEmitter<void>();
+  @Output() screenInfoRequested = new EventEmitter<void>();
 
   ngOnChanges(changes: SimpleChanges): void {
     if ((changes['mobileOpen'] && this.mobileOpen) || (changes['collapsed'] && !this.collapsed)) {
@@ -115,6 +118,7 @@ export class Sidebar implements OnChanges {
       items: [
         { label: 'Profile', route: APP_ROUTES.PROFILE, icon: LucideCircleUserRound },
         { label: 'Security', route: APP_ROUTES.SECURITY, icon: LucideKeyRound },
+        { label: 'Usage', route: APP_ROUTES.USAGE, icon: LucideGauge },
         // { label: 'Preferences', route: APP_ROUTES.PREFERENCES, icon: LucideSlidersHorizontal },
       ],
     },
@@ -129,6 +133,7 @@ export class Sidebar implements OnChanges {
   readonly LucideX = LucideX;
   readonly LucideChevronDown = LucideChevronDown;
   readonly LucideChevronRight = LucideChevronRight;
+  readonly LucideInfo = LucideInfo;
   readonly LucidePanelsTopLeft = LucidePanelsTopLeft;
 
   get compact(): boolean {
@@ -179,6 +184,11 @@ export class Sidebar implements OnChanges {
       return;
     this.workspaceChange.emit(value);
     this.closeMobileNavigation();
+  }
+
+  requestScreenInfo(): void {
+    this.closeMobileNavigation();
+    this.screenInfoRequested.emit();
   }
 
   requestLogout(): void {

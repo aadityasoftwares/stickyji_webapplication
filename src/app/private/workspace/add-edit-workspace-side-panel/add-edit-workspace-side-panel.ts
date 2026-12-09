@@ -269,7 +269,6 @@ export class AddEditWorkspaceSidePanel implements OnChanges, AfterViewInit {
     this.markDirty();
   }
   updateVisibility(value: SelectValue): void {
-    if (this.isPersonal()) return;
     const visibility = this.normalizeVisibility(value);
     if (visibility && visibility !== this.visibility()) {
       this.visibility.set(visibility);
@@ -293,7 +292,7 @@ export class AddEditWorkspaceSidePanel implements OnChanges, AfterViewInit {
     const payload: { name: string; description: string | null; visibility?: string } = {
       name: this.name().trim(),
       description: this.workspaceDescription().trim() || null,
-      ...(!this.isPersonal() ? { visibility: this.visibility() } : {}),
+      visibility: this.visibility(),
     };
     const request$ = isEdit
       ? this.workspaceApi.update(id, payload)
@@ -394,9 +393,7 @@ export class AddEditWorkspaceSidePanel implements OnChanges, AfterViewInit {
         workspace.label === 'PERSONAL',
       ),
     );
-    this.visibility.set(
-      this.isPersonal() ? 'PRIVATE' : this.normalizeVisibility(workspace.visibility) || 'PRIVATE',
-    );
+    this.visibility.set(this.normalizeVisibility(workspace.visibility) || 'PRIVATE');
     this.dirty.set(false);
   }
 

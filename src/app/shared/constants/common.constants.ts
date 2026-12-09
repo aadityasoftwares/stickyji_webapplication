@@ -283,6 +283,8 @@ export const STICKY_NOTE_FONT_OPTIONS = [
 ].map((option) => ({ ...option, fontFamily: option.family, fontSize: 18 }));
 
 export const STICKY_NOTE_FONT_SIZE_OPTIONS = [
+  { label: '11 px', value: 11 },
+  { label: '12 px', value: 12 },
   { label: '13 px', value: 13 },
   { label: '14 px', value: 14 },
   { label: '15 px', value: 15 },

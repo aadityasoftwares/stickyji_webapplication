@@ -15,6 +15,7 @@
     (collapsedChange)="setSidebarCollapsed($event)"
     (mobileClosed)="closeMobileSidebar()"
     (workspaceChange)="onWorkspaceChange($event)"
+    (screenInfoRequested)="openScreenInfo()"
     (logout)="logout()"
   />
 
@@ -41,11 +42,45 @@
         (buttonClick)="openMobileSidebar()"
       />
       <img src="StickyJiHorizontalLogo.png" alt="Sticky Ji" />
+      <app-button
+        class="mobile-info-button"
+        variant="ghost"
+        size="sm"
+        [iconOnly]="true"
+        [icon]="LucideInfo"
+        ariaLabel="How to use this screen"
+        (buttonClick)="openScreenInfo()"
+      />
     </header>
     <main id="main-content" class="app-content" tabindex="-1">
       <router-outlet />
     </main>
+
+    @if (!screenInfoOpen()) {
+      <div class="screen-info-fab">
+        <app-button
+          [icon]="LucideInfo"
+          [iconOnly]="true"
+          variant="noteYellow"
+          appearance="standard"
+          size="md"
+          [rounded]="true"
+          ariaLabel="How to use this screen"
+          appTooltip="Screen guide"
+          tooltipTone="noteYellow"
+          tooltipPosition="left"
+          tooltipSize="sm"
+          (buttonClick)="openScreenInfo()"
+        />
+      </div>
+    }
   </section>
+
+  <app-screen-info-side-panel
+    [open]="screenInfoOpen()"
+    [guide]="currentGuide()"
+    (closed)="closeScreenInfo()"
+  />
 
   <app-onboarding-modal
     [open]="onboardingService.showModal()"

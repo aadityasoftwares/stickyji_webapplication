@@ -115,4 +115,47 @@ describe('StickyNote', () => {
     const editTooltip = editBtn.injector.get(Tooltip);
     expect(editTooltip.text).toBe('Edit note');
   });
+
+  it('copies whole note, title, description, and individual checklist to clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    fixture.componentRef.setInput('data', {
+      ...component.data,
+      title: 'Sprint Note',
+      description: 'Note details here',
+      checklists: [
+        {
+          id: 'cl-1',
+          title: 'Tasks',
+          items: [
+            { id: 'i-1', title: 'First task', isCompleted: false },
+            { id: 'i-2', title: 'Second task', isCompleted: true },
+          ],
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    component.copyNoteContent('title');
+    await Promise.resolve();
+    expect(writeText).toHaveBeenLastCalledWith('Sprint Note');
+
+    component.copyNoteContent('description');
+    await Promise.resolve();
+    expect(writeText).toHaveBeenLastCalledWith('Note details here');
+
+    component.copyNoteContent('checklist', undefined, component.checklists[0]);
+    await Promise.resolve();
+    expect(writeText).toHaveBeenLastCalledWith('Tasks\n[ ] First task\n[x] Second task');
+
+    component.copyNoteContent('all');
+    await Promise.resolve();
+    expect(writeText).toHaveBeenLastCalledWith(
+      'Sprint Note\n\nNote details here\n\nTasks\n[ ] First task\n[x] Second task',
+    );
+  });
 });

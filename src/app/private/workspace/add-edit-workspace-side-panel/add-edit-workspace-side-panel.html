@@ -128,24 +128,16 @@
             appearance="simple"
             shape="rounded"
             size="sm"
-            [disabled]="isBusy || isPersonal() || loadFailed()"
+            [disabled]="isBusy || loadFailed()"
             [clearable]="false"
             [searchable]="false"
             [fullWidth]="true"
-            [appTooltip]="
-              isPersonal()
-                ? 'Personal workspaces always stay private'
-                : 'Choose who can open this workspace'
-            "
+            appTooltip="Choose who can open this workspace"
             tooltipTone="noteBlue"
             tooltipPosition="top"
             tooltipSize="sm"
           />
-          @if (isPersonal()) {
-            <span class="workspace-access-hint">Personal workspaces always stay private.</span>
-          } @else {
-            <span class="workspace-access-hint">Choose who can open this workspace.</span>
-          }
+          <span class="workspace-access-hint">Choose who can open this workspace.</span>
         </div>
       </section>
 

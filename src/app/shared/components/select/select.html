@@ -389,5 +389,19 @@
         }
       }
     </div>
+    @if (actionLabel && !loading && filteredOptions.length === 0) {
+      <div class="app-select-footer">
+        <button
+          type="button"
+          class="app-select-footer-btn"
+          (click)="triggerFooterAction($event)"
+        >
+          @if (actionIcon) {
+            <app-icon [icon]="actionIcon" size="xs" />
+          }
+          <span>{{ actionLabel }}</span>
+        </button>
+      </div>
+    }
   }
 </div>

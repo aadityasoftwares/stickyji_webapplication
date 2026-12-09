@@ -19,6 +19,7 @@ export const APP_ROUTES = {
   PROFILE: '/app/account/profile',
   PREFERENCES: '/app/account/preferences',
   SECURITY: '/app/account/security',
+  USAGE: '/app/account/usage',
   CHANGE_PASSWORD: '/app/account/security',
 } as const;
 

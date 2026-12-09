@@ -60,6 +60,9 @@
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add workspace"
+            [actionIcon]="LucidePlus"
+            (actionClick)="navigateToWorkspaces()"
           />
         </div>
         <span class="note-context-slash" aria-hidden="true">/</span>
@@ -87,10 +90,13 @@
             size="sm"
             [dropdownMatchTriggerWidth]="false"
             [iconLeft]="LucideFolderOpen"
-            [disabled]="isBusy || !controlString('workspaceId') || folderOptions().length === 0"
+            [disabled]="isBusy || !controlString('workspaceId')"
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add folder"
+            [actionIcon]="LucidePlus"
+            (actionClick)="navigateToFolders()"
           />
         </div>
         <span class="note-context-slash" aria-hidden="true">/</span>
@@ -117,12 +123,13 @@
             shape="rounded"
             size="sm"
             [dropdownMatchTriggerWidth]="false"
-            [disabled]="
-              isBusy || !controlString('workspaceFolderId') || columnOptions().length === 0
-            "
+            [disabled]="isBusy || !controlString('workspaceFolderId')"
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add column"
+            [actionIcon]="LucidePlus"
+            (actionClick)="openColumnCreatePanel()"
           />
         </div>
       </section>
@@ -224,6 +231,9 @@
             [clearable]="false"
             [searchable]="true"
             [fullWidth]="true"
+            actionLabel="Add workspace"
+            [actionIcon]="LucidePlus"
+            (actionClick)="navigateToWorkspaces()"
           />
         </div>
         <div class="note-priority-status-field">
@@ -406,12 +416,40 @@
                   <header class="note-block-header">
                     <div class="note-block-title-group">
                       <app-icon [icon]="LucideListChecks" size="xs" class="note-block-icon" />
-                      <h3 class="note-block-title">Checklist</h3>
                       @if (checklists.length > 0) {
+                        <div class="checklist-header-title-field note-field-control">
+                          <app-sticky-markdown-editor
+                            mode="SINGLE_LINE"
+                            toolbar="focus"
+                            label="Checklist name"
+                            placeholder="Checklist name"
+                            [maxMarkdownLength]="checklistTitleMaxLength"
+                            [value]="checklistTitle(0)"
+                            [disabled]="isBusy"
+                            (valueChange)="updateChecklistTitle(0, $event)"
+                            (enterKey)="onChecklistTitleEnter($event, 0)"
+                          />
+                        </div>
                         <app-badge [count]="checklists.length" variant="neutral" size="xs" />
+                      } @else {
+                        <h3 class="note-block-title">Checklist</h3>
                       }
                     </div>
                     <div class="note-block-header-actions">
+                      @if (checklists.length > 1) {
+                        <app-button
+                          class="remove-checklist-btn"
+                          [icon]="LucideTrash2"
+                          [iconOnly]="true"
+                          variant="ghost"
+                          appearance="standard"
+                          size="xs"
+                          ariaLabel="Remove first checklist"
+                          title="Remove first checklist"
+                          [disabled]="isBusy"
+                          (buttonClick)="removeChecklist(0)"
+                        />
+                      }
                       @if (checklists.length > 0) {
                         <app-button
                           class="checklist-add-another"
@@ -467,36 +505,41 @@
                             appFocusNavigation
                             (noNextFocus)="onChecklistNoNextFocus($event, checklistIndex)"
                           >
-                            <div class="checklist-title-row">
-                              <app-badge
-                                class="checklist-number"
-                                [count]="checklistIndex + 1"
-                                variant="neutral"
-                                size="xs"
-                              />
-                              <app-sticky-markdown-editor
-                                mode="CHECKLIST_ITEM"
-                                toolbar="selection"
-                                label="Checklist title"
-                                placeholder="Checklist title"
-                                [maxMarkdownLength]="checklistTitleMaxLength"
-                                [value]="checklistTitle(checklistIndex)"
-                                [disabled]="isBusy"
-                                (valueChange)="updateChecklistTitle(checklistIndex, $event)"
-                                (enterKey)="onChecklistTitleEnter($event, checklistIndex)"
-                              />
-                              <app-button
-                                [icon]="LucideTrash2"
-                                [iconOnly]="true"
-                                variant="ghost"
-                                appearance="standard"
-                                size="xs"
-                                ariaLabel="Remove checklist"
-                                title="Remove checklist"
-                                [disabled]="isBusy"
-                                (buttonClick)="removeChecklist(checklistIndex)"
-                              />
-                            </div>
+                            @if (checklistIndex > 0) {
+                              <div class="checklist-title-row">
+                                <app-badge
+                                  class="checklist-number"
+                                  [count]="checklistIndex + 1"
+                                  variant="neutral"
+                                  size="xs"
+                                />
+                                <div class="checklist-title-field note-field-control">
+                                  <app-sticky-markdown-editor
+                                    mode="SINGLE_LINE"
+                                    toolbar="focus"
+                                    label="Checklist name"
+                                    placeholder="Checklist name"
+                                    [maxMarkdownLength]="checklistTitleMaxLength"
+                                    [value]="checklistTitle(checklistIndex)"
+                                    [disabled]="isBusy"
+                                    (valueChange)="updateChecklistTitle(checklistIndex, $event)"
+                                    (enterKey)="onChecklistTitleEnter($event, checklistIndex)"
+                                  />
+                                </div>
+                                <app-button
+                                  class="remove-checklist-btn"
+                                  [icon]="LucideTrash2"
+                                  [iconOnly]="true"
+                                  variant="ghost"
+                                  appearance="standard"
+                                  size="xs"
+                                  ariaLabel="Remove checklist"
+                                  title="Remove checklist"
+                                  [disabled]="isBusy"
+                                  (buttonClick)="removeChecklist(checklistIndex)"
+                                />
+                              </div>
+                            }
                             <div class="checklist-items">
                               @for (
                                 itemControl of checklistItems(checklistIndex)?.controls ?? [];
@@ -705,3 +748,12 @@
     </div>
   </div>
 </app-side-panel>
+
+<app-add-edit-sticky-note-column-side-panel
+  [open]="columnPanelOpen()"
+  mode="create"
+  [workspaceId]="controlString('workspaceId')"
+  [workspaceFolderId]="controlString('workspaceFolderId')"
+  (closed)="closeColumnPanel()"
+  (saved)="onColumnSaved($event)"
+/>
